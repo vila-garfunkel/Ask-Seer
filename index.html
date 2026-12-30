@@ -181,6 +181,90 @@
     .flow .link { padding: 8px 0; }
   }
 
+  /* FAQ */
+  .faq-item {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+  .faq-item summary {
+    cursor: pointer; padding: 16px 20px; font-weight: 600;
+    list-style: none; display: flex; align-items: center; justify-content: space-between;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after {
+    content: "+"; color: var(--accent); font-size: 1.3rem; font-weight: 400;
+    transition: transform 0.2s ease;
+  }
+  .faq-item[open] summary::after { transform: rotate(45deg); }
+  .faq-item p { padding: 0 20px 16px; color: var(--muted); font-size: 0.95rem; }
+  .faq-item[open] summary { border-bottom: 1px solid var(--card-border); }
+  .faq-item[open] p { animation: fold-open 0.3s ease; }
+  @keyframes fold-open {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* Donate */
+  .donate-fold {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+  .donate-fold > summary {
+    cursor: pointer; padding: 20px 24px; font-weight: 700; font-size: 1.1rem;
+    list-style: none; display: flex; align-items: center; gap: 12px;
+  }
+  .donate-fold > summary::-webkit-details-marker { display: none; }
+  .donate-fold > summary svg { width: 22px; height: 22px; color: var(--accent); flex-shrink: 0; }
+  .donate-fold > summary::after {
+    content: "+"; margin-left: auto; color: var(--accent);
+    font-size: 1.4rem; font-weight: 400; transition: transform 0.2s ease;
+  }
+  .donate-fold[open] > summary::after { transform: rotate(45deg); }
+  .donate-fold[open] { padding-bottom: 28px; }
+  .donate-fold[open] > .sub, .donate-fold[open] > .donate { animation: fold-open 0.35s ease; }
+  .donate { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
+  .donate .qr {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 20px; text-align: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+  .donate .qr img {
+    width: 220px; height: auto; border-radius: 8px;
+    background: #fff; padding: 8px;
+  }
+  .donate .qr h3 { margin-top: 12px; font-size: 1rem; }
+  .donate .qr p { color: var(--muted); font-size: 0.85rem; }
+
+  /* Watchers diagram (3 nodes) */
+  .flow.tri .node { flex: 1; }
+  .flow.tri .link { flex: 0.9; padding: 0 14px; }
+  .flow.tri .node .kind { font-size: 0.7rem; letter-spacing: 1px; }
+  .flow.tri .node h3 { font-size: 1.15rem; }
+  .flow.tri .node p { font-size: 0.88rem; }
+  .flow.tri .node.worker {
+    border-color: rgba(217, 164, 65, 0.45);
+    animation: worker-glow 4s ease-in-out infinite;
+  }
+  .flow.tri .node.worker .kind { color: var(--amber); }
+  @keyframes worker-glow {
+    0%, 100% { box-shadow: 0 0 0 rgba(217, 164, 65, 0); }
+    50% { box-shadow: 0 0 24px rgba(217, 164, 65, 0.16); }
+  }
+  .flow.tri .wire .dot { animation-duration: 2.2s; }
+  .flow.tri .wire.amber .dot { background: var(--amber); }
+  .flow.tri .wire.amber.back .dot { background: var(--amber); }
+  .prealpha {
+    display: inline-block; margin-bottom: 10px; padding: 4px 14px;
+    border: 1px solid rgba(217, 164, 65, 0.4); border-radius: 999px;
+    color: var(--amber); font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    background: rgba(217, 164, 65, 0.08);
+  }
+  @media (max-width: 760px) {
+    .flow.tri .link { padding: 8px 0; }
+  }
+
   /* Screenshots */
   .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
   .shot {
@@ -216,14 +300,67 @@
   .status.available { background: rgba(111, 207, 131, 0.12); color: var(--green); }
   .status.soon { background: rgba(217, 164, 65, 0.12); color: var(--amber); }
 
-  footer {
-    border-top: 1px solid var(--card-border);
-    padding: 32px 0; text-align: center; color: var(--muted); font-size: 0.9rem;
+  /* Fireflies */
+  #fireflies {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1;
   }
+  #fireflies span {
+    position: absolute; width: 4px; height: 4px; border-radius: 50%;
+    background: var(--accent-2);
+    box-shadow: 0 0 8px 2px rgba(163, 184, 108, 0.5);
+    opacity: 0;
+    animation: drift var(--dur, 14s) ease-in-out var(--delay, 0s) infinite;
+  }
+  @keyframes drift {
+    0% { transform: translate(0, 0); opacity: 0; }
+    15% { opacity: 0.9; }
+    50% { transform: translate(var(--dx, 40px), var(--dy, -60px)); opacity: 0.4; }
+    85% { opacity: 0.9; }
+    100% { transform: translate(0, 0); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #fireflies { display: none; }
+  }
+
+  /* Footer — the ground */
+  footer {
+    position: relative;
+    margin-top: 40px;
+    padding: 90px 0 36px;
+    text-align: center; color: #b8c4a8; font-size: 0.9rem;
+    background:
+      radial-gradient(ellipse 120% 90% at 50% 115%, #2a1f14 0%, #1d1710 45%, transparent 75%),
+      linear-gradient(180deg, transparent 0%, rgba(42, 31, 20, 0.55) 55%, #241a10 100%);
+  }
+  footer::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg,
+      transparent 0%, rgba(88, 161, 92, 0.5) 12%, rgba(163, 184, 108, 0.6) 30%,
+      rgba(88, 161, 92, 0.4) 55%, rgba(163, 184, 108, 0.55) 78%, transparent 100%);
+    filter: blur(1px);
+  }
+  footer .grass {
+    position: absolute; top: -14px; left: 0; right: 0; height: 16px;
+    display: flex; align-items: flex-end; justify-content: space-around;
+    pointer-events: none;
+  }
+  footer .grass i {
+    width: 2px; background: linear-gradient(180deg, var(--accent-2), var(--accent));
+    border-radius: 2px 2px 0 0; transform-origin: bottom;
+    animation: sway 3.5s ease-in-out infinite;
+  }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-8deg); }
+    50% { transform: rotate(8deg); }
+  }
+  footer a { color: var(--accent-2); }
+  footer .roots { color: #6b5a3e; font-size: 0.8rem; margin-top: 10px; letter-spacing: 2px; }
   @media (max-width: 640px) { nav ul { display: none; } }
 </style>
 </head>
 <body>
+
+<div id="fireflies" aria-hidden="true"></div>
 
 <nav>
   <div class="wrap">
@@ -231,7 +368,10 @@
     <ul>
       <li><a href="#features">Features</a></li>
       <li><a href="#providers">Providers</a></li>
+      <li><a href="#watchers">Watchers</a></li>
       <li><a href="#screenshots">Screenshots</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#donate">Donate</a></li>
       <li><a href="#download">Download</a></li>
     </ul>
   </div>
@@ -336,7 +476,49 @@
   </div>
 </section>
 
-<section id="screenshots" style="background: var(--bg-soft);">
+<section id="watchers" style="background: var(--bg-soft);">
+  <div class="wrap">
+    <span class="prealpha">Pre-alpha · in the making</span>
+    <h2>Watchers — remote worker chat</h2>
+    <p class="sub">Send instructions from anywhere; a sandboxed worker on another machine does the work while the orchestrator keeps the receipts.</p>
+    <div class="flow tri">
+      <div class="node">
+        <div class="kind">The face</div>
+        <h3>AskSeer</h3>
+        <p>You send the instruction, then walk away</p>
+        <p>Revisit later for the full transcript</p>
+      </div>
+      <div class="link">
+        <div class="wire"><span class="dot"></span><span class="dot"></span></div>
+        <div class="label">Your instruction</div>
+        <div class="wire back"><span class="dot"></span><span class="dot"></span></div>
+        <div class="label">Live tail + history</div>
+        <div class="label net">HTTPS · persisted chat store</div>
+      </div>
+      <div class="node">
+        <div class="kind">The brain + memory</div>
+        <h3>Dark-Seer</h3>
+        <p>Runs the agent loop, audits every tool call</p>
+        <p>Remembers everything, even after a restart</p>
+      </div>
+      <div class="link">
+        <div class="wire amber"><span class="dot"></span><span class="dot"></span></div>
+        <div class="label">Tool calls</div>
+        <div class="wire amber back"><span class="dot"></span><span class="dot"></span></div>
+        <div class="label">Results</div>
+        <div class="label net">Bearer token · sandboxed</div>
+      </div>
+      <div class="node worker">
+        <div class="kind">The hands</div>
+        <h3>Run-Seer</h3>
+        <p>A Docker worker that executes bash, files, git</p>
+        <p>Non-root user · your machine, your rules</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="screenshots">
   <div class="wrap">
     <h2>Screenshots</h2>
     <p class="sub">Proof it exists, not just promises.</p>
@@ -404,14 +586,101 @@
   </div>
 </section>
 
-<footer>
+<section id="faq">
   <div class="wrap">
-    AskSeer · local-first AI assistant · v0.4.5-alpha · grown with 🌿 on your hardware
+    <h2>FAQ</h2>
+    <p class="sub">Questions the Seer gets asked around the campfire.</p>
+    <details class="faq-item">
+      <summary>Is AskSeer free?</summary>
+      <p>Yes. No paid tier, no telemetry, no "pro" version hiding the good bits. Donations are purely voluntary — see below.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Do I need a GPU?</summary>
+      <p>No. Run small models on CPU via Ollama, or point AskSeer at any OpenAI-compatible API and let someone else's hardware do the heavy lifting.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Does my chat data leave my machine?</summary>
+      <p>Only as far as the provider you choose. With local Ollama, nothing leaves your LAN. Chats, history, and preferences are stored locally.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What are MCP tools?</summary>
+      <p>Model Context Protocol servers that give the assistant hands — calculator, web fetch, browser control, or anything you (or the community) build. Plug in, toggle on, done.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What are Watchers?</summary>
+      <p>Remote worker chats (pre-alpha): you send an instruction, a sandboxed Docker worker executes it on another machine, and the full transcript waits for you when you come back.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Why is it called AskSeer?</summary>
+      <p>You ask, the Seer sees. It also lets us ship druidic night themes without further explanation.</p>
+    </details>
+    <details class="faq-item">
+      <summary>How do I report a bug?</summary>
+      <p>Open an issue on the <a href="https://github.com/vila-garfunkel/Ask-Seer/issues" target="_blank" rel="noopener">Ask-Seer GitHub repo</a>. Screenshots and steps to reproduce are greatly appreciated by the forest council.</p>
+    </details>
+  </div>
+</section>
+
+<section id="donate" style="background: var(--bg-soft);">
+  <div class="wrap">
+    <details class="donate-fold">
+      <summary>
+        <i data-lucide="heart"></i>
+        <span>Feed the Seer — donation QR codes</span>
+      </summary>
+      <p class="sub" style="margin-top: 20px;">AskSeer is free and local-first. If it saves you time, you can fuel the grove — every peso keeps the models local and the coffee local too.</p>
+      <div class="donate">
+        <div class="qr">
+          <img src="images/donate-gcash.jpg" alt="GCash donation QR code" loading="lazy">
+          <h3>GCash</h3>
+          <p>Scan with the GCash app</p>
+        </div>
+        <div class="qr">
+          <img src="images/donate-gotyme.png" alt="GoTyme Bank donation QR code" loading="lazy">
+          <h3>GoTyme Bank</h3>
+          <p>Scan with the GoTyme app</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="grass" id="grass"></div>
+  <div class="wrap">
+    AskSeer · local-first AI assistant · v0.4.5-alpha · grown with 🌿 on your hardware<br>
+    Found a bug? <a href="https://github.com/vila-garfunkel/Ask-Seer/issues" target="_blank" rel="noopener">Report it on GitHub</a>
+    <div class="roots">~ · ~ · roots deep, bugs reported · ~ · ~</div>
   </div>
 </footer>
 
 <script>
   lucide.createIcons();
+
+  // Fireflies drifting over the page
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const field = document.getElementById('fireflies');
+    for (let i = 0; i < 18; i++) {
+      const f = document.createElement('span');
+      f.style.left = `${Math.random() * 100}%`;
+      f.style.top = `${Math.random() * 100}%`;
+      f.style.setProperty('--dur', `${10 + Math.random() * 12}s`);
+      f.style.setProperty('--delay', `${-Math.random() * 12}s`);
+      f.style.setProperty('--dx', `${(Math.random() - 0.5) * 120}px`);
+      f.style.setProperty('--dy', `${(Math.random() - 0.5) * 120}px`);
+      field.appendChild(f);
+    }
+  }
+
+  // Grass blades along the footer's ground line
+  const grass = document.getElementById('grass');
+  for (let i = 0; i < 60; i++) {
+    const blade = document.createElement('i');
+    blade.style.height = `${8 + Math.random() * 14}px`;
+    blade.style.animationDelay = `${-Math.random() * 3.5}s`;
+    blade.style.opacity = `${0.4 + Math.random() * 0.6}`;
+    grass.appendChild(blade);
+  }
 
   // Reveal cards as they scroll into view
   const observer = new IntersectionObserver((entries) => {
