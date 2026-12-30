@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AskSeer — Local-first AI Assistant</title>
+<meta name="description" content="AskSeer: chat with your own models, wire in tools through MCP, build visual workflows, and run remote workers — all on infrastructure you control.">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root {
+    --bg: #0a120c;
+    --bg-soft: #0e1810;
+    --card: #121f16;
+    --card-border: #1f3527;
+    --text: #dce8d9;
+    --muted: #8aa387;
+    --accent: #58a15c;
+    --accent-2: #a3b86c;
+    --green: #6fcf83;
+    --amber: #d9a441;
+    --radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10, 18, 12, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--card-border);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.5px; }
+  .logo svg { animation: leaf-sway 4s ease-in-out infinite; transform-origin: bottom center; display: inline-block; }
+  @keyframes leaf-sway {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(8deg); }
+  }
+  .logo span { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  nav ul { display: flex; gap: 24px; list-style: none; }
+  nav ul a { color: var(--muted); font-size: 0.95rem; }
+  nav ul a:hover { color: var(--text); }
+
+  /* Hero */
+  header {
+    text-align: center;
+    padding: 96px 24px 72px;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% -10%, rgba(88, 161, 92, 0.16), transparent),
+      radial-gradient(ellipse 40% 40% at 80% 10%, rgba(163, 184, 108, 0.10), transparent);
+  }
+  header h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 800; line-height: 1.15; text-shadow: 0 0 40px rgba(88, 161, 92, 0.25); animation: hero-glow 5s ease-in-out infinite; }
+  @keyframes hero-glow {
+    0%, 100% { text-shadow: 0 0 40px rgba(88, 161, 92, 0.25); }
+    50% { text-shadow: 0 0 60px rgba(88, 161, 92, 0.45); }
+  }
+  header h1 span { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p.tagline { max-width: 640px; margin: 20px auto 0; color: var(--muted); font-size: 1.15rem; }
+  .badge {
+    display: inline-block; margin-bottom: 18px; padding: 4px 14px;
+    border: 1px solid var(--card-border); border-radius: 999px;
+    color: var(--muted); font-size: 0.85rem; background: var(--bg-soft);
+  }
+
+  /* Download buttons */
+  .downloads { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 36px; }
+  .dl {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 13px 22px; border-radius: var(--radius);
+    font-size: 1rem; font-weight: 600;
+    border: 1px solid var(--card-border);
+    background: var(--card); color: var(--text);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .dl:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .dl.primary {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    border: none; color: #0a120c;
+  }
+  .dl.soon { opacity: 0.55; cursor: default; }
+  .dl.soon:hover { transform: none; border-color: var(--card-border); }
+  .dl svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .dl small { display: block; font-weight: 400; font-size: 0.72rem; opacity: 0.75; }
+  .dl .stack { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
+  .soon-tag {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    background: rgba(217, 164, 65, 0.14); color: var(--amber);
+    padding: 2px 8px; border-radius: 999px; margin-left: 4px;
+  }
+
+  /* Sections */
+  section { padding: 72px 0; }
+  section h2 { font-size: 1.9rem; margin-bottom: 8px; }
+  section p.sub { color: var(--muted); margin-bottom: 36px; }
+
+  /* Feature grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .feature {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 24px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.2s ease;
+  }
+  .feature.visible { opacity: 1; transform: none; }
+  .feature:hover { border-color: var(--accent); }
+  .feature .icon { font-size: 1.6rem; margin-bottom: 12px; }
+  .feature h3 { font-size: 1.1rem; margin-bottom: 6px; }
+  .feature p { color: var(--muted); font-size: 0.95rem; }
+
+  /* Providers diagram */
+  .flow {
+    display: flex; align-items: stretch; gap: 0;
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 32px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  }
+  .flow .node {
+    flex: 1; min-width: 0;
+    background: var(--bg-soft); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 24px;
+  }
+  .flow .node.engine {
+    border-color: rgba(163, 184, 108, 0.45);
+    animation: engine-glow 4s ease-in-out infinite;
+  }
+  @keyframes engine-glow {
+    0%, 100% { box-shadow: 0 0 0 rgba(163, 184, 108, 0); }
+    50% { box-shadow: 0 0 24px rgba(163, 184, 108, 0.18); }
+  }
+  .flow .node .kind {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+  .flow .node.engine .kind { color: var(--accent-2); }
+  .flow .node h3 { font-size: 1.35rem; margin-bottom: 12px; }
+  .flow .node p { color: var(--muted); font-size: 0.95rem; margin-bottom: 4px; }
+  .flow .link {
+    flex: 1.2; display: flex; flex-direction: column;
+    justify-content: center; gap: 10px; padding: 0 20px; min-width: 0;
+  }
+  .flow .wire { position: relative; height: 2px; }
+  .flow .wire::before {
+    content: ""; position: absolute; inset: 0;
+    border-top: 2px dashed var(--card-border);
+  }
+  .flow .wire .dot {
+    position: absolute; top: 50%; width: 9px; height: 9px;
+    border-radius: 50%; background: var(--accent); transform: translateY(-50%);
+    opacity: 0;
+    animation: travel 2.6s linear infinite;
+  }
+  .flow .wire .dot:nth-child(2) { animation-delay: 1.3s; }
+  .flow .wire.back .dot { background: var(--accent-2); animation-name: travel-back; }
+  .flow .wire.back .dot:nth-child(2) { animation-delay: 1.3s; }
+  @keyframes travel {
+    0% { left: 0%; opacity: 0; }
+    8% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+  @keyframes travel-back {
+    0% { left: 100%; opacity: 0; }
+    8% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { left: 0%; opacity: 0; }
+  }
+  .flow .link .label { text-align: center; font-size: 0.9rem; color: var(--muted); }
+  .flow .link .label.net { color: var(--accent-2); font-weight: 600; margin-top: 6px; }
+  @media (max-width: 760px) {
+    .flow { flex-direction: column; gap: 16px; }
+    .flow .link { padding: 8px 0; }
+  }
+
+  /* Screenshots */
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+  .shot {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .shot.visible { opacity: 1; transform: none; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot figcaption {
+    padding: 12px 16px; font-size: 0.88rem; color: var(--muted);
+    border-top: 1px solid var(--card-border);
+  }
+  .shot figcaption strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+  /* Platforms */
+  .platforms { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+  .platform {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 24px; text-align: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    opacity: 0; transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .platform.visible { opacity: 1; transform: none; }
+  .platform .icon { margin-bottom: 10px; color: var(--accent); }
+  .platform .icon svg { width: 36px; height: 36px; }
+  .platform h3 { font-size: 1.05rem; margin-bottom: 4px; }
+  .platform p { color: var(--muted); font-size: 0.88rem; margin-bottom: 14px; }
+  .status { display: inline-block; font-size: 0.78rem; font-weight: 600; padding: 3px 12px; border-radius: 999px; }
+  .status.available { background: rgba(111, 207, 131, 0.12); color: var(--green); }
+  .status.soon { background: rgba(217, 164, 65, 0.12); color: var(--amber); }
+
+  footer {
+    border-top: 1px solid var(--card-border);
+    padding: 32px 0; text-align: center; color: var(--muted); font-size: 0.9rem;
+  }
+  @media (max-width: 640px) { nav ul { display: none; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo"><i data-lucide="leaf" style="width: 20px; height: 20px; vertical-align: -3px; color: var(--accent);"></i> Ask<span>Seer</span></div>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#providers">Providers</a></li>
+      <li><a href="#screenshots">Screenshots</a></li>
+      <li><a href="#download">Download</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header>
+  <div class="badge">v0.4.5-alpha · Local-first AI assistant</div>
+  <h1>Your AI assistant,<br><span>on your own terms</span></h1>
+  <p class="tagline">
+    Your models, your tools, your machine. AskSeer chats, builds workflows,
+    and sends remote workers to do the chores — no cloud required, no data leaks either.
+  </p>
+
+  <div class="downloads" id="download">
+    <a class="dl primary" href="release/Ask Seer-0.0.4.AppImage" download>
+      <i data-lucide="download"></i>
+      <span class="stack">Linux<small>AppImage · x86_64</small></span>
+    </a>
+    <a class="dl" href="#" title="Windows build coming soon">
+      <i data-lucide="app-window"></i>
+      <span class="stack">Windows<small>Installer <span class="soon-tag">Soon</span></small></span>
+    </a>
+    <a class="dl" href="#" title="macOS build coming soon">
+      <i data-lucide="laptop"></i>
+      <span class="stack">macOS<small>Apple Silicon <span class="soon-tag">Soon</span></small></span>
+    </a>
+    <span class="dl soon">
+      <i data-lucide="smartphone"></i>
+      <span class="stack">Android<small><span class="soon-tag">Soon</span></small></span>
+    </span>
+    <span class="dl soon">
+      <i data-lucide="apple"></i>
+      <span class="stack">iOS<small><span class="soon-tag">Soon</span></small></span>
+    </span>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Current features</h2>
+    <p class="sub">Everything shipping today. No vaporware included.</p>
+    <div class="grid">
+      <div class="feature">
+        <div class="icon">💬</div>
+        <h3>Chat with your own models</h3>
+        <p>Talk to Ollama models running on your machine, or plug in any OpenAI-compatible provider. Your conversations stay with you — not with some data-hungry cloud.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🔌</div>
+        <h3>Tools via MCP</h3>
+        <p>Give your assistant hands: built-in local tools (calculator, web fetch, image fetch), stdio servers bridged through the desktop shell, and remote MCP servers. Anything expressible as an MCP server plugs right in.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🧩</div>
+        <h3>Visual workflows</h3>
+        <p>Chain AI steps on a node-based canvas, run them one by one, and peek at every result. Because "trust me bro" isn't a pipeline.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🛰️</div>
+        <h3>Watchers — remote worker chat</h3>
+        <p>Hand instructions to a remote worker and walk away. The full transcript is kept, so you can come back later and see exactly what it got up to.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🛡️</div>
+        <h3>Agent audit &amp; tool governance</h3>
+        <p>A judge-style gate reviews tool calls, and a loop detector yanks the leash before runaway agents torch your token budget.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">🖥️</div>
+        <h3>Cross-platform</h3>
+        <p>One codebase, everywhere: web app, Electron desktop with sandboxed filesystem tools, and mobile builds sprouting as we speak (Capacitor).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="providers">
+  <div class="wrap">
+    <h2>Bring your own models</h2>
+    <p class="sub">AskSeer never owns a model — it talks to whichever providers you connect.</p>
+    <div class="flow">
+      <div class="node">
+        <div class="kind">Your computer</div>
+        <h3>AskSeer</h3>
+        <p>Your chats, tools, and workflows</p>
+        <p>Web · Linux · Windows · macOS</p>
+      </div>
+      <div class="link">
+        <div class="wire"><span class="dot"></span><span class="dot"></span></div>
+        <div class="label">Your prompts</div>
+        <div class="wire back"><span class="dot"></span><span class="dot"></span></div>
+        <div class="label">Replies, as they stream</div>
+        <div class="label net">OpenAI-compatible APIs · local Ollama</div>
+      </div>
+      <div class="node engine">
+        <div class="kind">Your providers</div>
+        <h3>The models</h3>
+        <p>Ollama on your LAN, or any OpenAI-compatible endpoint</p>
+        <p>Local · remote · your keys, your choice</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="screenshots" style="background: var(--bg-soft);">
+  <div class="wrap">
+    <h2>Screenshots</h2>
+    <p class="sub">Proof it exists, not just promises.</p>
+    <div class="shots">
+      <figure class="shot">
+        <img src="images/landing.png" alt="AskSeer landing page with floating prompt cards" loading="lazy">
+        <figcaption><strong>Pick a card, ask the Seer</strong>The landing page — every floating card hides a prompt, ready to land pre-typed in the composer.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="images/chat-session.png" alt="New chat session with tool configuration" loading="lazy">
+        <figcaption><strong>A new session</strong>Bring a question, toggle your toolsets (MCP, browser, desktop, DevTools), and pick your model.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="images/chat-tools.png" alt="Chat with the agent using tools to inspect the machine" loading="lazy">
+        <figcaption><strong>Godly tools in action</strong>Ask what's on your computer — the agent runs bash, peeks around, and reports back with a full spec table.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="images/agent-audit.png" alt="Agent audit approval prompt for a tool call" loading="lazy">
+        <figcaption><strong>Agent audit gate</strong>Sensitive tool calls pause for your approval. Approve or deny — the agent never runs wild unchecked.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="images/agent-questions.png" alt="Agent asking a structured question with suggested answers" loading="lazy">
+        <figcaption><strong>The Seer asks back</strong>Structured questions with suggested answers, so the agent builds what you actually want.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="platforms">
+  <div class="wrap">
+    <h2>Platforms</h2>
+    <p class="sub">Where AskSeer lives today — and where it's headed.</p>
+    <div class="platforms">
+      <div class="platform">
+        <div class="icon"><i data-lucide="download"></i></div>
+        <h3>Linux</h3>
+        <p>AppImage · x86_64</p>
+        <span class="status available">Available</span>
+      </div>
+      <div class="platform">
+        <div class="icon"><i data-lucide="app-window"></i></div>
+        <h3>Windows</h3>
+        <p>Desktop installer</p>
+        <span class="status soon">Coming soon</span>
+      </div>
+      <div class="platform">
+        <div class="icon"><i data-lucide="laptop"></i></div>
+        <h3>macOS</h3>
+        <p>Apple Silicon</p>
+        <span class="status soon">Coming soon</span>
+      </div>
+      <div class="platform">
+        <div class="icon"><i data-lucide="smartphone"></i></div>
+        <h3>Android</h3>
+        <p>Mobile app</p>
+        <span class="status soon">Coming soon</span>
+      </div>
+      <div class="platform">
+        <div class="icon"><i data-lucide="apple"></i></div>
+        <h3>iOS</h3>
+        <p>Mobile app</p>
+        <span class="status soon">Coming soon</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    AskSeer · local-first AI assistant · v0.4.5-alpha · grown with 🌿 on your hardware
+  </div>
+</footer>
+
+<script>
+  lucide.createIcons();
+
+  // Reveal cards as they scroll into view
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    }
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.feature, .shot, .platform').forEach((el, i) => {
+    el.style.transitionDelay = `${(i % 3) * 90}ms`;
+    observer.observe(el);
+  });
+
+  // Respect reduced-motion preferences
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('.feature, .shot, .platform').forEach((el) => el.classList.add('visible'));
+  }
+</script>
+</body>
+</html>
